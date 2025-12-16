@@ -1,0 +1,156 @@
+﻿<Window x:Class="Trubachev41.OrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Trubachev41"
+        mc:Ignorable="d"
+        Title="Оформление заказа" Height="600" Width="800" FontFamily="Comic Sans MS">
+
+    <Grid Name="MainGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="275"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="260"/>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- Существующие элементы -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Дата формирования заказа" 
+                   HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="20"/>
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Дата доставки заказа" 
+                   HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="20"/>
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="ФИО клиента" 
+                   HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="20"/>
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Номер заказа" 
+                   HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="20"/>
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="Пункт выдачи" 
+                   HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="20"/>
+
+        <!-- Текстовые блоки для данных -->
+        <TextBlock Name="DateTextBlock" Grid.Row="0" Grid.Column="1" 
+                   VerticalAlignment="Center" FontSize="20" Margin="5"/>
+        <TextBlock Name="DeliveryDateTextBlock" Grid.Row="1" Grid.Column="1" 
+                   VerticalAlignment="Center" FontSize="20" Margin="5"/>
+        <TextBlock Name="ClientTextBlock" Grid.Row="2" Grid.Column="1" 
+                   VerticalAlignment="Center" FontSize="20" Margin="5"/>
+        <TextBlock Name="OrderNumberTextBlock" Grid.Row="3" Grid.Column="1" 
+                   VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Margin="5"/>
+
+        <!-- Список выбранных товаров -->
+        <ListView Name="OrderItemsListView" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                  Margin="5" FontSize="14" MouseDoubleClick="OrderItemsListView_MouseDoubleClick">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderThickness="1" Margin="2" Padding="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Изображение товара -->
+                            <Image Width="180" Height="120" Grid.Column="0" 
+                                   Stretch="UniformToFill" HorizontalAlignment="Center" 
+                                   VerticalAlignment="Center">
+                                <Image.Source>
+                                    <Binding Path="Product.ProductImagePath">
+                                        <Binding.TargetNullValue>
+                                            <ImageSource>res/picture.png</ImageSource>
+                                        </Binding.TargetNullValue>
+                                    </Binding>
+                                </Image.Source>
+                            </Image>
+
+                            <!-- Информация о товаре -->
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding Product.ProductName}" 
+                                           FontSize="20" FontWeight="Bold" 
+                                           TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Product.ProductDescription}" 
+                                           FontSize="14" Margin="0,5,0,0" 
+                                           TextWrapping="Wrap" MaxHeight="40"/>
+                                <TextBlock Text="{Binding Product.ProductSupplier}" 
+                                           FontSize="14" Margin="0,5,0,0"/>
+
+                                <!-- Количество товара с кнопками -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Количество: " FontSize="16" VerticalAlignment="Center"/>
+
+                                    <Button Content="-" FontSize="16" FontWeight="Bold"
+                                            Width="30" Height="30" Margin="5,0,5,0"
+                                            Click="RemoveProduct_Click"
+                                            ToolTip="Уменьшить количество">
+                                        <Button.DataContext>
+                                            <Binding/>
+                                        </Button.DataContext>
+                                    </Button>
+
+                                    <TextBlock Text="{Binding ProductCount}" 
+                                               FontSize="18" FontWeight="Bold"
+                                               Width="40" TextAlignment="Center"
+                                               VerticalAlignment="Center"/>
+
+                                    <Button Content="+" FontSize="16" FontWeight="Bold"
+                                            Width="30" Height="30" Margin="5,0,0,0"
+                                            Click="AddProduct_Click"
+                                            ToolTip="Увеличить количество">
+                                        <Button.DataContext>
+                                            <Binding/>
+                                        </Button.DataContext>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Цена и скидка -->
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Стоимость:" FontSize="14"/>
+                                <TextBlock Text="{Binding Product.ProductCost, StringFormat={}{0} рублей}" 
+                                           FontSize="18" FontWeight="Bold"/>
+
+                                <TextBlock Text="Скидка:" FontSize="14" Margin="0,10,0,0"/>
+                                <TextBlock Text="{Binding Product.ProductDiscountAmount, StringFormat={}{0}%}" 
+                                           FontSize="18" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Итоги заказа -->
+        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Vertical" Margin="10">
+            <TextBlock Name="TotalTextBlock" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Name="DiscountTextBlock" FontSize="16" Margin="0,5,0,0"/>
+            <TextBlock Name="FinalTextBlock" FontSize="20" FontWeight="Bold" 
+                       Margin="0,10,0,0"/>
+        </StackPanel>
+
+        <!-- Пункт выдачи -->
+        <ComboBox Grid.Row="5" Grid.Column="1" Name="ComboType" 
+                  SelectionChanged="ComboType_SelectionChanged" 
+                  FontSize="14" HorizontalAlignment="Stretch" Margin="5,0"
+                  DisplayMemberPath="DisplayText" SelectedValuePath="Id"/>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" 
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button Content="Сохранить" Name="SaveBtn" 
+                    Click="SaveBtn_Click" FontSize="20" 
+                    Width="150" Height="40" Margin="0,-20,20,0"/>
+            <Button Content="Отмена" Name="CancelBtn" 
+                    Click="CancelBtn_Click" FontSize="20" 
+                    Width="150" Height="40" Margin="0,-20,20,0"/>
+        </StackPanel>
+    </Grid>
+</Window>
